@@ -15,6 +15,49 @@
 
 ---
 
+## 0. AKTUALIZACE 22:50 – živý průchod z telefonu vlastníka
+
+Vlastník spustil nasazenou aplikaci na telefonu (13. 12. 2026, 22:44, datum kontroly 13. 12. 2026) a předal úplný text stránky. Jde o **skutečný živý průchod**, provedl ho vlastník, ne tester. Tester vyhodnotil předaný text.
+
+### Upravený závěr: **NO-GO do opravy F-2 → poté GO s výhradami** (Google jen ručně)
+
+| Oblast | Výsledek | Pozorování |
+|---|---|---|
+| Automatický start, dokončení | **PASS** | výsledek pro 37 provozoven, „Porovnatelné údaje pro 30 z 37 provozoven“, čas 22:44 |
+| CANIS | **PASS** | 31/37 živě. 6× „Výjimka neověřena“ (SK a PL), správně. 9 otevřených CZ poboček se správnými časy. |
+| **Firmy.cz** | **PASS** | **30/37 živě**, všechny hodnoty shodné s CANIS (např. Hloubětín, Vídeňská 08:00–14:00, OC Haná, Poruba 09:00–13:00). 1× „Chybí jednoznačný čas“ (Mladá Boleslav), 6× mimo pokrytí (SK a PL). |
+| **Google Mapy** | **FAIL (F-1)** | **0/37**: 4× „Přesměrování • HTTP 302“, 33× „Přeskočeno po neúspěšné skupině Google“. Riziko R-W1 se potvrdilo. |
+| Žádná falešná Shoda bez Google | **PASS** | Rozdíl 0 / Prověřit 37 / Shoda 0. Banner „Google Mapy • ani jeden čas nebyl potvrzen. Tyto pobočky nemají stav Shoda.“ |
+| Štítky původu v buňkách | **PASS** | „živě 22:44“ (CANIS, Firmy.cz), „uloženo 13. 12. 2026 · neověřeno“ (Google), „neověřeno“ (chybějící) |
+| Diagnostika zdrojů | **PASS** | počty po zdrojích, důvody (HTTP 302, přeskočeno, mimo pokrytí, datum nepotvrzeno), čas poslední odpovědi, mezipaměť 0 |
+| Odkazy na Google profily | **PASS** | „Otevřít odkazy na profily (37)“ s adresami |
+| **„Uložené“ časy Google** | **FAIL (F-2)** | viz níže |
+| Mobilní zobrazení | **částečně PASS** | z textu: kartový výpis po pobočkách. Vzhled (snímek) nepředán. |
+| Ruční údaje, CSV export | **BLOCKED** | nepředáno |
+
+### F-1 – Google Mapy se ze serveru nenačtou · **FAIL, vysoká závažnost (funkce), bezpečné chování**
+- **Pozorování:** Google odpovídá serveru přesměrováním HTTP 302 (stránka souhlasu). Po 4 neúspěších aplikace další profily přeskočí.
+- **Důsledek:** automatická kontrola Google nefunguje. Žádná pobočka nemůže dosáhnout stavu Shoda, takže se celý výsledek omezí na „Prověřit“.
+- **Návrh (rozhodne vlastník):**
+  - **neobcházet souhlas** (např. podvržením souhlasové cookie). To by porušilo pravidla Google a hrozí blokace.
+  - Doporučeno: Google ověřovat **ručně odkazy** (aplikace je už nabízí), nebo **rozšířením 2.1.1**, které běží v prohlížeči uživatele s jeho souhlasem.
+  - Oficiální Google Places API vlastník vyloučil (placené služby).
+  - Aby výsledek nebyl „Prověřit 37“, doplnit stav nebo filtr **„Shoda CANIS × Firmy.cz (Google ručně)“**, který jasně říká, co bylo ověřeno.
+- **Regresní test:** při Google 0/37 nesmí vzniknout Shoda. Pobočky s CANIS = Firmy.cz mají samostatné označení. Rozdíl CANIS × Firmy.cz (např. 23. 12. Hloubětín 07:00–16:00 proti 7:00–18:00) se zobrazí jako **Rozdíl**.
+
+### F-2 – „Uložené“ časy Google jsou ukázková (modelová) data · **FAIL, vysoká závažnost (zavádějící údaj)**
+- **Pozorování:** sloupec Google ukazuje u všech poboček hodnoty označené „uloženo 13. 12. 2026 · neověřeno“. U Prahy-Hloubětína je to **08:00–14:30**. Banner hlásí „Orientační čas se liší u 5 poboček“.
+- **Původ hodnoty (důkaz z kódu):** `canis-v2/CANIS2/app.js:378` ve funkci `example()` rozšíření nastavuje modelový údaj `auto[i][1]=i===26?'08:00–14:30':auto[i][0]`. Jde o vymyšlenou hodnotu pro ukázku rozdílu 14:00 × 14:30, ne o uložený snímek Google.
+- **Skutečnost:** Google Places dne 13. 12. 2026 odpoledne ukazoval u Hloubětína zvláštní otvírací dobu **8:00–14:00** (ověřeno testerem, viz konverzace s vlastníkem, QA 2.0.0).
+- **Důsledek:** uživatel vidí na stejné obrazovce s živými daty **smyšlený rozdíl** a falešný poplach „liší se u 5 poboček“.
+- **Návrh opravy:** odstranit modelové hodnoty Google z produkční webové verze. Pokud bylo účelem zobrazit orientační údaj, použít jen skutečně uložená data s doloženým zdrojem a časem. Ukázková data zobrazovat jen v jasně označeném režimu „Ukázka“.
+- **Regresní test:** bez živého Google je sloupec Google prázdný („neověřeno“). Žádný banner „orientační čas se liší“ nevychází z modelových dat. Hloubětín Google nikdy 08:00–14:30, pokud to živý zdroj neuvádí.
+
+### F-3 – Mladá Boleslav: Firmy.cz „Chybí jednoznačný čas“ · **nízká závažnost**
+- Jeden z 31 profilů Firmy.cz se nepodařilo přečíst. Příčina neznámá (formát profilu, vícenásobné časy). Doporučeno ručně otevřít profil a podle zápisu případně upravit parser.
+
+---
+
 ## 1. Závěr
 
 ### **NO-GO (podmíněné)** – nic neselhalo, ale jádro kontroly zůstává neověřené
