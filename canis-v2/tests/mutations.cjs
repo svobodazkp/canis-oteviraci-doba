@@ -13,7 +13,8 @@ const mutations=[
  ['old Slovak schedule','if(month===12&&pages[3]','if(false&&pages[3]'],
  ['CSV separator',".join(';')",".join(',')"],
  ['Stop',"$('stop').onclick=()=>{stopped=true;","$('stop').onclick=()=>{stopped=false;"],
- ['Firmy.cz normal week','delta>6||','delta>6||j===2||']
+ ['Firmy.cz normal week','delta>6||','delta>6||j===2||'],
+ ['Zastavit během pauzy',"$('stop').onclick=()=>{stopped=true;finishPause('stop');","$('stop').onclick=()=>{stopped=true;"]
 ]
 async function main(){
  let passed=0
@@ -24,7 +25,9 @@ async function main(){
   try{await test(changed)}
   catch(e){
    if(e.code!=='ERR_ASSERTION')throw e
-   passed++;console.log('B'+(index+1)+' detected • '+name);continue
+   const pause=name==='Zastavit během pauzy'
+   if(pause&&e.message!=='pauza po Zastavit neukončena')throw e
+   passed++;console.log((pause?'N8':'B'+(index+1))+' detected • '+name);continue
   }
   console.error('Missed • '+name)
  }

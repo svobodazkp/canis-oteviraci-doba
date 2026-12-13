@@ -20,6 +20,14 @@ return (async()=>{
  assert.equal(sameUrl('https://consent.google.com/',links(26)[1],1),false)
  assert.equal(sameUrl('https://example.org/maps/test',links(26)[1],1),false)
  const check=(s,j=1)=>parseHours('CANIS SAFETY Poděbradská 260/59 '+s,26,j)[0]
+ for(const line of ['Ne 13. 12. 8:00–14:00 Po 14. 12. 7:00–18:00','ne 13.12. 8:00 – 14:00']){
+  assert.deepEqual(parseHours('CANIS SAFETY 602 385 267 '+line,26,2),['08:00–14:00','Datum na profilu'])
+ }
+ assert.equal(check('Ne 8:00–14:00',2),'')
+ assert.equal(check('Ne 13.12.2025 8:00–14:00',2),'')
+ assert.equal(check('Ne13.12. 8:00–14:00',2),'')
+ assert.equal(check('Po Dnes 8:00–14:00',2),'')
+ assert.equal(check('Ne Dnes 8:00–14:00',2),'08:00–14:00')
  assert.equal(check('Neděle 13. 12. 8:00–14:30'),'08:00–14:30')
  assert.equal(check('Neděle 13. 12. 2026 8:00–14:30'),'08:00–14:30')
  assert.equal(check('Neděle 13. 12. 2025 8:00–14:30'),'')
@@ -54,6 +62,22 @@ return (async()=>{
    assert.ok(auto[i][0])
   }
   assert.equal(auto[26][0],n<=22?'07:00–18:00':[23,28,29,30].includes(n)?'07:00–16:00':closed)
+ }
+ setDay('2026-12-23')
+ reference([...saved,'',''])
+ assert.equal(auto[26][0],'07:00–16:00')
+ ;[auto[26][2],notes[26][2]]=parseHours('CANIS SAFETY 602 385 267 St 23. 12. 7:00–18:00',26,2)
+ assert.equal(auto[26][2],'07:00–18:00')
+ assert.equal(notes[26][2],'Datum na profilu')
+ assert.equal(labels[state(26)],'Rozdíl')
+ assert.equal(check('St Dnes 7:00–18:00',2),'')
+ setDay('2026-12-24')
+ prague=()=> '2026-12-23'
+ assert.equal(check('Čt 7:00–18:00',2),'')
+ prague=()=> '2026-12-13'
+ for(const [k,abbr] of ['Po','Út','St','Čt','Pá','So'].entries()){
+  setDay('2026-12-'+(14+k))
+  assert.equal(check(abbr+' 7:00–18:00',2),'07:00–18:00')
  }
  setDay('2026-12-23')
  assert.equal(holiday(saved[2].replaceAll('2027','2026'),26,'07:00–18:00'),'')
@@ -99,7 +123,16 @@ return (async()=>{
  const interrupted=begin('CZ',{consent:true})
  await new Promise(resolve=>setImmediate(resolve))
  $('stop').onclick()
- await interrupted
+ // mock.js advances a simulated clock. Use a real deadline for the pending promise.
+ const timers=require('node:timers')
+ let deadline
+ try{
+  await Promise.race([interrupted,new Promise((_,reject)=>{
+   deadline=timers.setTimeout(()=>reject(new assert.AssertionError({
+    message:'pauza po Zastavit neukončena'
+   })),1000)
+  })])
+ }finally{timers.clearTimeout(deadline)}
  assert.ok(stopped&&mock.closed&&mock.removed)
  await begin('CZ',{wrongTab:true})
  assert.equal(mock.captured,0)

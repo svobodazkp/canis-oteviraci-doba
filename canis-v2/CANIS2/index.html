@@ -6,7 +6,7 @@
 #pause,#msg.warning{padding:14px;background:#fff2ce;color:#773906;border-left:4px solid #d48208;border-radius:6px;margin-top:12px}
 #resume{background:#193a52;color:white}#pause[hidden]{display:none}
 </style>
-<header><div><b>CANIS &nbsp; / &nbsp; PRODEJNY &nbsp; / &nbsp; 2.1</b><h1>Kontrola otevírací doby</h1><span id="day"></span></div></header>
+<header><div><b>CANIS &nbsp; / &nbsp; PRODEJNY &nbsp; / &nbsp; 2.1.1</b><h1>Kontrola otevírací doby</h1><span id="day"></span></div></header>
 <main><section><div class="bar"><input aria-label="Datum kontroly" type="date" id="date"><button id="go">Spustit kontrolu</button><button id="stop" disabled>Zastavit</button><button id="report">Uložit protokol</button><button id="csv">Export CSV</button></div><div class="bar" id="settings"><select id="scope" aria-label="Rozsah průchodu"><option value="">Všechny prodejny</option><option value="open">Jen otevřené dle CANIS</option><option>CZ</option><option>SK</option><option>PL</option></select><label><input id="extra" type="checkbox" checked> Katalogy a Facebook</label><label><input id="shot" type="checkbox"> Snímky rozdílů</label><button id="sample">Vyzkoušet ukázku</button></div>
 <small id="privacy">Snímky jsou volitelné. Prohlížeč pro ně vyžádá dočasný přístup ke všem webům. V protokolu mohou být viditelné údaje přihlášeného uživatele.</small>
 <progress id="progress" value="0" max="100"></progress><div id="msg" role="status"></div><div id="pause" role="alert" hidden>

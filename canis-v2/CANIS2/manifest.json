@@ -1,5 +1,5 @@
 {
- "manifest_version":3,"name":"CANIS • Kontrola prodejen 2","version":"2.1.0",
+ "manifest_version":3,"name":"CANIS • Kontrola prodejen 2","version":"2.1.1",
  "action":{"default_title":"Spustit CANIS"},"background":{"service_worker":"start.js"},
  "permissions":["scripting"],
  "host_permissions":["https://www.canis.cz/*","https://www.canis.sk/*","https://www.cxs.cz/*","https://www.firmy.cz/*","https://www.google.com/maps/*","https://www.google.cz/maps/*","https://www.google.sk/maps/*","https://www.google.pl/maps/*","https://www.zivefirmy.cz/*","https://www.facebook.com/*"],

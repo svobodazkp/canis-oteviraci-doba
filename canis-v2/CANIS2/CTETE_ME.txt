@@ -1,4 +1,4 @@
-CANIS 2.1.0 • Kontrola otevírací doby • zkušební vydání
+CANIS 2.1.1 • Kontrola otevírací doby • zkušební vydání
 
 INSTALACE NA PC
 1. Rozbalte celý ZIP do stálé složky.

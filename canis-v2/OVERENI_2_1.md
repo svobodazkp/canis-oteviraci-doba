@@ -1,3 +1,14 @@
+# CANIS 2.1.1 • ověření oprav N-1 a N-2
+
+Neděle 13. 12. 2026 • Node.js 24.24.0 • výchozí revize `a2e4f07` • [nezávislý protokol 2.1.0, kapitola 4](QA_REPORT_2_1.md)
+
+- `node tests/run.cjs` prošel (PASS, návratový kód 0). Oba zápisy „Ne 13. 12.“ a „ne 13.12.“ pro Hloubětín vracejí 08:00–14:00 s označením „Datum na profilu“. Pro středu 23. 12. 2026 vyvolal profil 07:00–18:00 proti CANIS 07:00–16:00 stav „Rozdíl“. Ověřeno na testovacích datech včetně zkratek všech sedmi dnů, hranice slova, nesprávného roku, „Dnes“ a nepřijetí běžného rozpisu o adventní neděli a svátku.
+- `node tests/mutations.cjs` prošel (13/13, návratový kód 0). Po odstranění volání `finishPause('stop')` z obsluhy tlačítka Zastavit test po jedné sekundě vyvolal `AssertionError` se zprávou „pauza po Zastavit neukončena“. Výsledek byl `N8 detected • Zastavit během pauzy`. Časový limit celé sady nevypršel.
+
+V2-3 a N-3 zůstaly beze změny. Živý průchod rozšířením neproběhl.
+
+---
+
 # CANIS 2.1.0 • kontrola změn
 
 Neděle 13. 12. 2026. Vlastní ověření oprav podle kapitoly 8 v [QA protokolu 2.0.0](QA_REPORT.md). Živý průchod rozšířením v Chrome zatím chybí.

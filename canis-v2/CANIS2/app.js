@@ -60,7 +60,8 @@ function parseHours(raw,i,j){
  let unknown=reason=>['',reason]
  if(!text)return unknown('Stránka není dostupná')
  if(!/canis/.test(text)||!(digits.includes(phones[i])||text.includes(email)||(street&&new RegExp(street.replace(/[^a-z0-9]/g,'.')+'[^0-9]{0,20}'+(addr.match(/\d+/)?.[0]||'---')+'(?![0-9])').test(text))))return unknown('Nepotvrzená pobočka')
- let days=languages.map(a=>fold(a[d])).join('|')
+ const shortDays=['ne','po','ut','st','ct','pa','so']
+ const days=[...languages.map(a=>fold(a[d])),shortDays[d]+'\\b'].join('|')
  let time='(zavreno|zatvorene|closed|zamkniete|nieczynne|\\d{1,2}(?::\\d\\d)?\\s*[-–—]\\s*\\d{1,2}(?::\\d\\d)?)'
  let stamp='0?'+day+'\\s*\\.\\s*0?'+month+'\\s*\\.(?:\\s*'+year+'(?!\\d))?'
  let gap='[\\s,|():·]*'
@@ -81,7 +82,8 @@ function parseHours(raw,i,j){
  if(hit)return [hit,'Datum na profilu']
  // A bare "Dnes" is valid only for today. Ignore labels attached to another weekday.
  if(j===2&&delta===0){
-  const withoutDays=text.replace(new RegExp('(?:'+languages.flat().map(fold).join('|')+')'+gap+'(?:dnes|today|dzisiaj)\\b','g'),' ')
+  const allDays=[...languages.flat().map(fold),...shortDays].join('|')
+  const withoutDays=text.replace(new RegExp('\\b(?:'+allDays+')\\b'+gap+'(?:dnes|today|dzisiaj)\\b','g'),' ')
   const todayRe=new RegExp('(?:^|\\s)(dnes|today|dzisiaj)'+gap+time+'(?![\\d:])','g')
   const todayValue=value(todayRe,withoutDays)
   if(todayValue==='?')return unknown('Více intervalů nebo rozpor')
