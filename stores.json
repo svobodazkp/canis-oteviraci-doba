@@ -1,0 +1,311 @@
+{
+  "web": {
+    "CZ": {
+      "stores_url": "https://www.canis.cz/mapa-prodejen",
+      "special_url": "https://www.canis.cz/vanoce"
+    },
+    "SK": {
+      "stores_url": "https://www.canis.sk/mapa-predajni",
+      "special_url": "https://www.canis.sk/vianoce"
+    }
+  },
+  "stores": [
+    {
+      "id": "brno-videnska",
+      "name": "Brno – Vídeňská",
+      "country": "CZ",
+      "web_key": "Vídeňská",
+      "google_query": "CANIS SAFETY Vídeňská 255/106c Brno",
+      "web_special_alias": "Brno - Vídeňská",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-brno_f1774066"
+    },
+    {
+      "id": "brno-krenova",
+      "name": "Brno – Křenová",
+      "country": "CZ",
+      "web_key": "Křenová",
+      "google_query": "CANIS SAFETY Křenová 409/52 Brno",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-brno_f1024238"
+    },
+    {
+      "id": "cb",
+      "name": "České Budějovice",
+      "country": "CZ",
+      "web_key": "České Vrbné",
+      "google_query": "CANIS SAFETY České Vrbné 2363 České Budějovice",
+      "web_special_alias": "České Budějovice",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-ceske-budejovice_f1224768"
+    },
+    {
+      "id": "fm",
+      "name": "Frýdek-Místek",
+      "country": "CZ",
+      "web_key": "Beskydská",
+      "google_query": "CANIS SAFETY Beskydská 2443 Frýdek-Místek",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-frydek-mistek_f1774109"
+    },
+    {
+      "id": "havirov",
+      "name": "Havířov",
+      "country": "CZ",
+      "web_key": "Selská",
+      "google_query": "CANIS SAFETY Selská 1589 Havířov",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-havirov_f1273973"
+    },
+    {
+      "id": "hlucin",
+      "name": "Hlučín",
+      "country": "CZ",
+      "web_key": "Markvartovická",
+      "google_query": "CANIS SAFETY Markvartovická 2148 Hlučín",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-hlucin_f1273976"
+    },
+    {
+      "id": "hk",
+      "name": "Hradec Králové",
+      "country": "CZ",
+      "web_key": "Bratří Štefanů",
+      "google_query": "CANIS SAFETY Bratří Štefanů 87 Hradec Králové",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-hradec-kralove_f1774111"
+    },
+    {
+      "id": "jablonec",
+      "name": "Jablonec nad Nisou",
+      "country": "CZ",
+      "web_key": "Mánesova",
+      "google_query": "CANIS SAFETY Mánesova 1888/57 Jablonec nad Nisou",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-jablonec-nad-nisou_f423100"
+    },
+    {
+      "id": "jihlava",
+      "name": "Jihlava",
+      "country": "CZ",
+      "web_key": "Romana Havelky",
+      "google_query": "CANIS SAFETY Romana Havelky 5335/7 Jihlava",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-jihlava_f1224765"
+    },
+    {
+      "id": "kladno",
+      "name": "Kladno",
+      "country": "CZ",
+      "web_key": "Unhošťská",
+      "google_query": "CANIS SAFETY Unhošťská 8 Kladno",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-kladno_f1377957"
+    },
+    {
+      "id": "kolin",
+      "name": "Kolín",
+      "country": "CZ",
+      "web_key": "Zengrova",
+      "google_query": "CANIS SAFETY Zengrova 911 Kolín",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-kolin_f1774113"
+    },
+    {
+      "id": "liberec",
+      "name": "Liberec",
+      "country": "CZ",
+      "web_key": "Milady Horákové",
+      "google_query": "CANIS SAFETY Dr. Milady Horákové 985 Liberec",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-liberec_f264267"
+    },
+    {
+      "id": "mb",
+      "name": "Mladá Boleslav",
+      "country": "CZ",
+      "web_key": "Jiráskova",
+      "google_query": "CANIS SAFETY Jiráskova 1463 Mladá Boleslav",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-mlada-boleslav_f1377950"
+    },
+    {
+      "id": "most",
+      "name": "Most",
+      "country": "CZ",
+      "web_key": "U Stadionu",
+      "google_query": "CANIS SAFETY U Stadionu 1204 Most",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-most_f1909969"
+    },
+    {
+      "id": "olomouc-hana",
+      "name": "Olomouc – OC Haná",
+      "country": "CZ",
+      "web_key": "Kafkova",
+      "google_query": "CANIS SAFETY Kafkova 493/15a Olomouc",
+      "web_special_alias": "Olomouc - OC Haná"
+    },
+    {
+      "id": "olomouc-hodolanska",
+      "name": "Olomouc – Hodolanská",
+      "country": "CZ",
+      "web_key": "Hodolanská",
+      "google_query": "CANIS SAFETY Hodolanská 145/5 Olomouc",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-olomouc_f437213"
+    },
+    {
+      "id": "opava",
+      "name": "Opava",
+      "country": "CZ",
+      "web_key": "Zámecký okruh",
+      "google_query": "CANIS SAFETY Zámecký okruh 19 Opava",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-opava_f1377958"
+    },
+    {
+      "id": "ostrava-poruba",
+      "name": "Ostrava – Poruba (Plesná)",
+      "country": "CZ",
+      "web_key": "Karla Svobody",
+      "google_query": "CANIS SAFETY Karla Svobody Ostrava-Plesná",
+      "web_special_alias": "Ostrava - Poruba",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-ostrava_f1273979"
+    },
+    {
+      "id": "ostrava-podebradova",
+      "name": "Ostrava – Poděbradova",
+      "country": "CZ",
+      "web_key": "Poděbradova",
+      "google_query": "CANIS SAFETY Poděbradova 776/46 Ostrava",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-ostrava_f1273960"
+    },
+    {
+      "id": "ostrava-vitkovice",
+      "name": "Ostrava – Vítkovice",
+      "country": "CZ",
+      "web_key": "Výstavní",
+      "google_query": "CANIS SAFETY Výstavní 2949/110 Ostrava",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-ostrava_f1111676"
+    },
+    {
+      "id": "pardubice",
+      "name": "Pardubice",
+      "country": "CZ",
+      "web_key": "Palackého",
+      "google_query": "CANIS SAFETY Palackého třída 2724 Pardubice",
+      "web_special_alias": "Pardubice",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-pardubice_f1273977"
+    },
+    {
+      "id": "petrvald",
+      "name": "Petřvald",
+      "country": "CZ",
+      "web_key": "Na Zaryjích",
+      "google_query": "CANIS SAFETY Na Zaryjích 527 Petřvald",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-petrvald_f1224759"
+    },
+    {
+      "id": "plzen-plaska",
+      "name": "Plzeň – Plaská",
+      "country": "CZ",
+      "web_key": "Plaská",
+      "google_query": "CANIS SAFETY Plaská 80 Plzeň",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-plzen_f1909970"
+    },
+    {
+      "id": "plzen-prazdroj",
+      "name": "Plzeň – U Prazdroje",
+      "country": "CZ",
+      "web_key": "U Prazdroje",
+      "google_query": "CANIS SAFETY U Prazdroje 20 Plzeň",
+      "web_special_alias": "Plzeň - ul. u Prazdroje",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-plzen_f1377955"
+    },
+    {
+      "id": "praha-hloubetin",
+      "name": "Praha – Hloubětín",
+      "country": "CZ",
+      "web_key": "Poděbradská",
+      "google_query": "CANIS SAFETY Poděbradská 260/59 Praha 9",
+      "web_special_alias": "Praha - Hloubětín",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-praha_f442400"
+    },
+    {
+      "id": "praha-kunratice",
+      "name": "Praha – Kunratice",
+      "country": "CZ",
+      "web_key": "Kudeříkové",
+      "google_query": "CANIS SAFETY Kudeříkové 1874/2 Praha",
+      "web_special_alias": "Praha - Kunratice",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-praha-kunratice_f1909968"
+    },
+    {
+      "id": "praha-spojka",
+      "name": "Praha – Jižní spojka",
+      "country": "CZ",
+      "web_key": "Jižní spojka",
+      "google_query": "CANIS SAFETY Jižní spojka 3247 Praha"
+    },
+    {
+      "id": "pribram",
+      "name": "Příbram",
+      "country": "CZ",
+      "web_key": "armády 174",
+      "google_query": "CANIS SAFETY Československé armády 174 Příbram",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-pribram_f1377956"
+    },
+    {
+      "id": "trinec",
+      "name": "Třinec",
+      "country": "CZ",
+      "web_key": "1. máje",
+      "google_query": "CANIS SAFETY 1. máje 500 Třinec",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-trinec_f1273975"
+    },
+    {
+      "id": "usti",
+      "name": "Ústí nad Labem",
+      "country": "CZ",
+      "web_key": "Přístavní",
+      "google_query": "CANIS SAFETY Přístavní 857/33A Ústí nad Labem",
+      "web_special_alias": "Ústí nad Labem",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-usti-nad-labem_f453280"
+    },
+    {
+      "id": "zlin",
+      "name": "Zlín",
+      "country": "CZ",
+      "web_key": "Pančava",
+      "google_query": "CANIS SAFETY Pančava 381 Zlín",
+      "zivefirmy_url": "https://www.zivefirmy.cz/canis-safety-zlin_f1377952"
+    },
+    {
+      "id": "ba-ruzinov",
+      "name": "Bratislava – Ružinov",
+      "country": "SK",
+      "web_key": "Pestovateľská",
+      "google_query": "CANIS SAFETY Pestovateľská 13 Bratislava"
+    },
+    {
+      "id": "ba-raca",
+      "name": "Bratislava – Rača (velkoobchod)",
+      "country": "SK",
+      "web_key": "Pri Šajbách",
+      "google_query": "CANIS SAFETY Pri Šajbách 1 Bratislava"
+    },
+    {
+      "id": "trnava",
+      "name": "Trnava",
+      "country": "SK",
+      "web_key": "Nitrianska",
+      "google_query": "CANIS SAFETY Nitrianska 26 Trnava"
+    },
+    {
+      "id": "presov",
+      "name": "Prešov",
+      "country": "SK",
+      "web_key": "Masarykova",
+      "google_query": "CANIS SAFETY Masarykova 27 Prešov"
+    },
+    {
+      "id": "kosice",
+      "name": "Košice",
+      "country": "SK",
+      "web_key": "Priemyselná",
+      "google_query": "CANIS SAFETY Priemyselná 2 Košice"
+    },
+    {
+      "id": "katowice",
+      "name": "Katowice – Roździeńskiego",
+      "country": "PL",
+      "web_key": "Roździeńskiego",
+      "google_query": "CANIS al. Walentego Roździeńskiego 170 Katowice"
+    }
+  ]
+}

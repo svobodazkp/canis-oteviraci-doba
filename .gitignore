@@ -1,0 +1,4 @@
+__pycache__/
+cache/
+manual_checks.json
+.streamlit/secrets.toml
