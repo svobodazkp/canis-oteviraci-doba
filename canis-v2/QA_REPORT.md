@@ -9,6 +9,8 @@
 | **Síť** | Odchozí provoz jde přes proxy s povoleným seznamem domén. canis.cz, canis.sk, cxs.cz, google.com, facebook.com, example.org byly proxy **odmítnuty (HTTP 403)**. Živý průchod proti skutečným webům proto nešlo provést. |
 | **Zdrojové soubory** | Nezměněny. Do repozitáře přibyl jen tento soubor. |
 
+> **Rozhodnutí vlastníka (13. 12. 2026, 21:31):** programovat bude GPT podle tohoto protokolu. Prioritou je **maximální komfort uživatele a automatické procházení** (Google Mapy, Mapy.cz / Firmy.cz atd.) pro kontroly **do 31. 12. 2026**. O tom, co se změní, rozhoduje vlastník. Pořadí oprav pro tento cíl je v **kapitole 8**. Riziko podle podmínek služeb (kap. 5) zůstává na rozhodnutí vlastníka.
+
 > **Odchylka od zadání:** `CLAUDE.md` (bod 5) říká „Neposílej změny do repozitáře“. Vlastník repozitáře ale v zadání výslovně požádal o uložení protokolu do `canis-v2/QA_REPORT.md` na GitHubu. Proto byl nahrán **pouze tento soubor**, bez jakékoli změny kódu.
 
 ---
@@ -23,7 +25,7 @@
 - **Živé ověření zdrojů: BLOCKED.** Žádný z cílových webů nebyl z testovacího prostředí dostupný. Ověřeno bylo jen chování při nedostupném zdroji.
 - **Při porovnání byla nalezena vážná chyba i ve v1:** ve stejné dny (21., 23., 28. 12.) v1 označí všech 31 CZ prodejen jako **„zavřeno“**, což je chybný údaj (kap. 7).
 
-**Doporučení:** v2 **zatím ne do pilotu** jako samostatné řešení. Nejdřív opravit V2-1 a V2-2 a doplnit testy. Optimální je kombinace obou řešení (kap. 8).
+**Doporučení (podle rozhodnutí vlastníka):** základem bude **v2** (automatické procházení). Před použitím na předvánoční týden opravit **V2-1, V2-2, V2-4** a provést jeden živý průchod. Pořadí oprav a akceptační testy pro GPT jsou v **kap. 8**.
 
 ---
 
@@ -162,7 +164,7 @@ Do dočasné kopie `app.js` byla vždy vnesena jedna chyba a spuštěn dodaný t
 - **Návrh opravy:** odstranit `j===2` z podmínky. Pokud bylo záměrem být přísnější, aspoň přijmout „Dnes“ bez názvu dne.
 - **Regresní test:** S14 (týdenní údaj v běžný den přijat) a varianta „Dnes“.
 
-### V2-3 – Adventní parser natvrdo pro rok 2026 a 9 poboček · **Závažnost: střední (údržba)**
+### V2-3 – Adventní parser natvrdo pro rok 2026 a 9 poboček · **Závažnost: nízká pro provoz do 31. 12. 2026** (střední pro delší provoz)
 - **Soubor/řádek:** `CANIS2/app.js:36` (`year!==2026`, dny `[6,13,20]`, `t.includes('2027')`), `:45` (`count===9`), `:34` (aliasy).
 - **Reprodukce:** rozpis s 8 nebo 10 otevřenými pobočkami, nebo rok 2027 → `advent()` vrátí `null` → všech 31 CZ „Výjimka neověřena“.
 - **Očekáváno:** parser čte data z textu stránky a hlásí neznámé pobočky.
@@ -259,27 +261,34 @@ Funkce `source_web` ve v1 (`check_hours.py:169–197`) na stejném uloženém v�
 
 ---
 
-## 8. Optimální kombinace
+## 8. Pořadí oprav pro GPT (cíl: automatické procházení, komfort, provoz do 31. 12. 2026)
 
-1. **Jedna webová aplikace (v1 jako základ)**, protože je dostupná z telefonu, nevyžaduje instalaci a používá oficiální API.
-2. **Seznam poboček z v2:** převzít `data.js` do `stores.json` (Place ID, telefon, e-mail, přímé odkazy Firmy.cz a Živéfirmy). Google ve v1 přepnout z textového hledání na **Place Details podle Place ID**. Tím zmizí V1-2 a klesne počet dotazů.
-3. **Identita a datum z v2:** převzít kontrolu telefonu, e-mailu a adresy a rozlišování „konkrétní datum / týdenní údaj / svátek“ včetně Velikonoc a svátků CZ/SK/PL.
-4. **Jeden robustní parser webu CANIS:** spojit v2 přístup (aliasy, kontrola roku) s opravou V1-1/V2-1: „běžná pracovní doba“ → běžný rozpis, „zkrácená do HH:MM“ → zkrácení, neuvedená pobočka → zavřeno **jen** u textu „otevřeny pouze vybrané prodejny“.
-5. **Firmy.cz a Facebook:** ponechat ruční ověření, ale s přímými odkazy z v2 (`firmy.cz/detail/...`) v záložce Ruční ověření. Automatizované procházení nepoužívat kvůli podmínkám služeb.
-6. **Důkazy:** převzít z v2 export **HTML protokolu** (bez snímků, ty ve webové aplikaci nejdou).
-7. **Testy:** převzít simulace v2 a scénáře z tohoto protokolu (S1–S15, P1–P9) jako regresní sadu a spouštět je v GitHub Actions při každé změně.
-8. **v2 rozšíření** případně ponechat jako volitelný nástroj pro ruční audit jedné pobočky (otevře profily, nic neprochází hromadně), ne jako hlavní kontrolu.
+Základem je **v2 (rozšíření)**, protože jako jediné automaticky prochází Google Mapy a Firmy.cz. Kontrolní termíny do konce roku: **20. 12.** (4. adventní neděle), **21.–23. 12.**, **24.–27. 12.** (zavřeno), **28.–30. 12.** (zkrácená doba), **31. 12.** (zavřeno). Většina z nich spadá pod chybu V2-1, proto je první.
 
----
+| Pořadí | Oprava | Proč | Akceptační test (musí projít) |
+|---|---|---|---|
+| **1** | **V2-1:** v `holiday()` (`app.js:95–102`) rozpoznat „Otevřeno běžná pracovní doba“ → běžný rozpis z `regular()` a „zkrácená pracovní doba do HH:MM“ → začátek z `regular()`, konec HH:MM | bez toho je kontrola 21.–23. a 28.–30. 12. prázdná | Hloubětín: 21. a 22. 12. = 07:00–18:00, 23., 28., 29., 30. 12. = 07:00–16:00, 24.–27. a 31. 12. = Zavřeno. Totéž pro všech 31 CZ poboček podle jejich běžné doby. |
+| **2** | **V2-2:** v `parseHours` (`app.js:81`) odstranit `j===2`, aby Firmy.cz týdenní rozpis v běžný den (0–6 dní dopředu) potvrdil čas. Přijmout i „Dnes HH:MM–HH:MM“ bez názvu dne pro dnešní datum. | jinak žádná CZ pobočka automaticky nedosáhne „Shoda“ a uživatel vše dořeší ručně | `parseHours('CANIS SAFETY 602385267 Pondělí 7:00–18:00',26,2)` pro 14. 12. → `07:00–18:00`. O svátku a adventní neděli týdenní údaj dál **nepotvrzuje**. |
+| **3** | **V2-4:** při souhlasu nebo CAPTCHA Google **průchod pozastavit**, ukázat pokyn „Potvrďte souhlas v pracovním okně a klikněte Pokračovat“ a profil zopakovat. Nic neobcházet automaticky. | v čistém profilu jinak první běh přeskočí všech 37 Google profilů | Simulace P3: po potvrzení pokračuje a Google sloupec se doplní. |
+| **4** | **Mapy.cz:** v2 prochází Firmy.cz (`firmy.cz/detail/...`), což jsou stejné firemní údaje, jaké zobrazuje Mapy.cz. Rozhodnout: ponechat Firmy.cz jako zdroj „Mapy.cz / Firmy.cz“ (stačí přejmenovat sloupec), **nebo** doplnit profil na mapy.com (nový host v `manifest.json` a nový parser). | uživatel chce Mapy.cz automaticky. Firmy.cz to věcně pokrývá bez další práce. | Sloupec v UI i exportech jasně říká, odkud údaj je. U 29 poboček s přímou adresou se načte hodnota nebo jasný důvod. |
+| **5** | **V2-5:** když se nenačte CANIS nebo Google (0 hodnot), zobrazit výrazný stav „Kontrola neproběhla – zdroje nedostupné“ místo „Hotovo“ | uživatel nesmí nabýt dojmu, že je hotovo | Simulace P2: zpráva obsahuje „neproběhla“. |
+| **6** | **Komfort:** doplnit chybějící ruční adresy Firmy.cz pro Kladno a OC Haná (`data.js`, `rows[12][2]`, `rows[17][2]`), pokud existují. Po běhu automaticky zapnout filtr „Rozdíl“. | méně ručních kroků | Kladno a OC Haná mají přímý odkaz. Po běhu je zobrazen filtr Rozdíl. |
+| **7** | **V2-6:** doplnit `tests/checks.js` o scénáře S1–S15 a P1–P9 z kap. 3. Mutace B4–B12 musí test shodit. | ochrana proti regresím při rychlých opravách | Všech 12 mutací z kap. 3.2 test zachytí. |
+| – | **V2-3** (rok 2026, 9 poboček) | do 31. 12. 2026 nevadí | nedělat. Při pokračování v roce 2027 opravit. |
 
-## 9. Doporučení pro pilotní provoz
+**Pravidla pro GPT:**
+- Měnit jen to, co schválí vlastník.
+- Zachovat chování, které v testech prošlo: nic nepotvrdit bez data a pobočky, zastavení, úklid okna, oprávnění, exporty.
+- Snímky a `<all_urls>` nechat volitelné.
+- Souhlasy, přihlášení a CAPTCHA **neobcházet**, jen pozastavit a vyzvat uživatele.
 
-- **v2 samostatně: NEDOPORUČENO do pilotu** v aktuální verzi kvůli V2-1 (předvánoční týden), V2-2 (CZ nikdy „Shoda“), nulovému živému ověření a riziku podle podmínek služeb.
-- **Podmínky pro pilot kombinovaného řešení:**
-  1. opravit V1-1 / V2-1 a V2-2 (V1-2 vyřeší Place ID),
-  2. jeden **živý průchod na reálných webech** z prostředí s přístupem k internetu (alespoň SK + 3 CZ pobočky) s ručním porovnáním data, adresy a času s protokolem,
-  3. doplnit regresní testy z tohoto protokolu,
-  4. pilot na 5–10 pobočkách před nejbližším svátkem, ruční kontrola výsledků „Rozdíl“.
+**Po opravách** (podmínka před ostrým použitím): jeden **živý průchod** v Chrome se samostatným profilem na reálných webech, alespoň Hloubětín, Vídeňská, OC Haná a jedna SK pobočka. Datum, adresu a čas v protokolu porovnat ručně s profilem. Tento živý průchod v tomto QA **neproběhl** (BLOCKED).
+
+## 9. Doporučení pro provoz do 31. 12. 2026
+
+- **v2 po opravách 1–3 (a 5) je pro tento účel vhodné**: je automatické, nic neplatí a krátký horizont snižuje riziko změn webů a natvrdo zadaných dat.
+- **Před opravou 1 nepoužívat pro 21.–23. a 28.–30. 12.** a pro tyto dny ověřit ručně.
+- **Záložní řešení:** webová aplikace v1 zůstává k dispozici pro rychlý pohled z telefonu na web CANIS. Pozor, i v1 má pro 21., 23. a 28. 12. chybu V1-1 (falešné „zavřeno“). Pro tyto dny v1 nepoužívat, dokud nebude opravena.
 - **Netvrdím, že živý průchod prošel:** v tomto testu neproběhl (BLOCKED).
 
 ## 10. Omezení testu
