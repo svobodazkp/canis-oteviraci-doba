@@ -32,6 +32,8 @@ SOURCE_LABELS = {
     "web": "Web Canis",
     "google": "Mapy Google",
     "zivefirmy": "Živéfirmy",
+    "osm": "OpenStreetMap",
+    "tomtom": "TomTom",
     "facebook_api": "Facebook (API)",
     "mapy_cz": "Mapy.cz",
     "facebook": "Facebook",
@@ -108,6 +110,8 @@ with st.sidebar:
     use = {
         "web": st.checkbox("Web Canis", True),
         "google": st.checkbox("Mapy Google", True),
+        "osm": st.checkbox("OpenStreetMap", True, help="Otevřená mapová data, bez klíče."),
+        "tomtom": st.checkbox("TomTom", True, help="Potřebuje bezplatný klíč TOMTOM_API_KEY v Secrets."),
         "zivefirmy": st.checkbox("Živéfirmy.cz", False,
                                  help="Katalog blokuje přístup z cloudových serverů (chyba 403). "
                                       "Funguje jen při spuštění aplikace na vlastním počítači."),
@@ -137,6 +141,7 @@ with tab_res:
     if run:
         os.environ["GOOGLE_MAPS_API_KEY"] = gkey or ""
         os.environ["FACEBOOK_ACCESS_TOKEN"] = secret("FACEBOOK_ACCESS_TOKEN")
+        os.environ["TOMTOM_API_KEY"] = secret("TOMTOM_API_KEY")
         sources = [k for k, v in use.items() if v]
         fetcher = ch.Fetcher(None, offline=False)  # vždy čerstvá data
         with st.status("Načítám zdroje…", expanded=False) as status:

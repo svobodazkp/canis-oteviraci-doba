@@ -386,8 +386,133 @@ def source_manual(stores, date, manual: dict, source_name: str):
     return out
 
 
+# ---------------------------------------------------------------- zdroj: OpenStreetMap
+OSM_DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+OVERPASS = "https://overpass-api.de/api/interpreter"
+OSM_QUERY = """[out:json][timeout:60];
+(area["ISO3166-1"="CZ"];area["ISO3166-1"="SK"];area["ISO3166-1"="PL"];)->.a;
+nwr["name"~"canis|cxs",i]["opening_hours"](area.a);
+out tags center;"""
+
+
+def osm_hours_for_day(oh: str, weekday: int):
+    """Zjednodušený parser OSM opening_hours (Mo-Fr 07:00-18:00; Sa 08:00-12:00; Su off)."""
+    if not oh:
+        return UNKNOWN
+    if oh.strip() == "24/7":
+        return "00:00-24:00"
+    target = OSM_DAYS[weekday]
+    result, any_rule = None, False
+    for rule in oh.split(";"):
+        rule = rule.strip()
+        m = re.match(r"^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*[-,]\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))*)\s+(.*)$", rule)
+        if not m:
+            continue  # PH, sezónní pravidla apod. přeskočíme
+        any_rule = True
+        days = set()
+        for part in m.group(1).replace(" ", "").split(","):
+            if "-" in part:
+                a, b = part.split("-")
+                i, j = OSM_DAYS.index(a), OSM_DAYS.index(b)
+                rng = range(i, j + 1) if i <= j else list(range(i, 7)) + list(range(0, j + 1))
+                days.update(OSM_DAYS[k] for k in rng)
+            else:
+                days.add(part)
+        if target in days:
+            body = m.group(2).strip().lower()
+            if body in ("off", "closed"):
+                result = CLOSED
+            else:
+                times = re.findall(r"(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})", body)
+                if times:
+                    result = ", ".join(fmt_range(*t) for t in times)
+    if result is None:
+        return CLOSED if any_rule else UNKNOWN
+    return result
+
+
+def source_osm(stores, date, fetcher, cfg):
+    if not fetcher.session:
+        return {}
+    try:
+        r = fetcher.session.post(OVERPASS, data={"data": OSM_QUERY}, timeout=90)
+        r.raise_for_status()
+        elements = r.json().get("elements", [])
+    except Exception as e:  # noqa: BLE001
+        fetcher.errors[OVERPASS] = str(e)[:200]
+        return {s["id"]: (UNKNOWN, f"OpenStreetMap nedostupná: {str(e)[:80]}", "regular") for s in stores}
+    out = {}
+    for s in stores:
+        key = norm(s.get("web_key") or "")
+        match = None
+        for el in elements:
+            t = el.get("tags", {})
+            street = norm(t.get("addr:street", "") + " " + t.get("addr:place", ""))
+            if key and key in street:
+                match = t
+                break
+        if not match:
+            out[s["id"]] = (UNKNOWN, "prodejna v OpenStreetMap nenalezena", "regular")
+            continue
+        val = osm_hours_for_day(match.get("opening_hours", ""), date.weekday())
+        out[s["id"]] = (val, f"OpenStreetMap: {match.get('opening_hours', '')}", "regular")
+    return out
+
+
+# ---------------------------------------------------------------- zdroj: TomTom
+def source_tomtom(stores, date, fetcher, cfg):
+    key = os.environ.get("TOMTOM_API_KEY", "")
+    if not key or not fetcher.session:
+        return {}
+    import urllib.parse
+    out = {}
+    for s in stores:
+        q = s.get("google_query") or s["name"]
+        url = ("https://api.tomtom.com/search/2/search/" + urllib.parse.quote(q) + ".json?"
+               + urllib.parse.urlencode({"key": key, "countrySet": "CZ,SK,PL", "limit": 1,
+                                         "openingHours": "nextSevenDays", "language": "cs-CZ",
+                                         "idxSet": "POI"}))
+        try:
+            r = fetcher.session.get(url, timeout=30)
+            r.raise_for_status()
+            res = (r.json().get("results") or [])
+        except Exception as e:  # noqa: BLE001
+            fetcher.errors["api.tomtom.com"] = str(e).replace(key, "***")[:200]
+            out[s["id"]] = (UNKNOWN, "TomTom nedostupný", "current")
+            continue
+        if not res:
+            out[s["id"]] = (UNKNOWN, "na TomTomu nenalezeno", "current")
+            continue
+        poi = res[0].get("poi", {})
+        street = norm(res[0].get("address", {}).get("streetName", "") + " "
+                      + res[0].get("address", {}).get("freeformAddress", ""))
+        wkey = norm(s.get("web_key") or "")
+        if wkey and street.strip() and wkey not in street:
+            out[s["id"]] = (UNKNOWN, f"TomTom našel jiné místo ({poi.get('name', '?')})", "current")
+            continue
+        oh = res[0].get("openingHours") or poi.get("openingHours")
+        if not oh:
+            out[s["id"]] = (UNKNOWN, "TomTom nemá otvírací dobu", "current")
+            continue
+        ranges = oh.get("timeRanges", [])
+        dates = {tr["startTime"]["date"] for tr in ranges if tr.get("startTime", {}).get("date")}
+        iso = date.isoformat()
+        today = dt.date.today()
+        if not (today <= date <= today + dt.timedelta(days=6)):
+            out[s["id"]] = (UNKNOWN, "TomTom zná jen příštích 7 dní", "current")
+            continue
+        same = [tr for tr in ranges if tr.get("startTime", {}).get("date") == iso]
+        if same:
+            val = ", ".join(fmt_range(tr["startTime"]["hour"], tr["startTime"].get("minute", 0),
+                                      tr["endTime"]["hour"], tr["endTime"].get("minute", 0)) for tr in same)
+        else:
+            val = CLOSED
+        out[s["id"]] = (val, f"TomTom: {poi.get('name', '')}", "current")
+    return out
+
+
 SOURCES = {"web": source_web, "google": source_google, "zivefirmy": source_zivefirmy,
-           "facebook_api": source_facebook}
+           "facebook_api": source_facebook, "osm": source_osm, "tomtom": source_tomtom}
 
 
 def collect(cfg, stores, date, sources, fetcher, manual=None, progress=None):

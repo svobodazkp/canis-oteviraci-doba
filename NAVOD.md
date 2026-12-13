@@ -24,7 +24,9 @@ U karty je hodnota, která se liší od ostatních zdrojů, označena **❗**.
 
 ### Zdroje dat
 - **Web Canis**: vánoční rozpis a mapa prodejen na canis.cz a canis.sk. Výjimky (adventní neděle, svátky) bere z vánočního rozpisu.
-- **Mapy Google**: aktuální otvírací doba včetně zvláštních dnů, a to na 7 dní dopředu. Pro vzdálenější data jen běžná otvírací doba. Vyžaduje Google API klíč (viz níže).
+- **Mapy Google**: aktuální otvírací doba včetně zvláštních dnů, a to na 7 dní dopředu. Pro vzdálenější data jen běžná otvírací doba. Vyžaduje Google API klíč (viz níže). **Nejdůležitější zdroj**, protože právě tady zákazníci otvírací dobu hledají nejčastěji.
+- **TomTom**: mapy v navigacích aut a v některých aplikacích. Aktuální otvírací doba na 7 dní dopředu. Vyžaduje bezplatný klíč (viz níže).
+- **OpenStreetMap**: otevřená mapová data, ze kterých čerpá řada navigací a aplikací. Jen běžná otvírací doba. Klíč nepotřebuje. Pokud prodejna v OpenStreetMap chybí nebo nemá otvírací dobu, ukáže se „bez dat“.
 - **Živéfirmy.cz**: katalog, jen běžná otvírací doba, bez výjimek. Jen české prodejny. **Ve výchozím stavu je vypnutý**, protože katalog blokuje přístup z cloudových serverů (chyba 403). Funguje jen tehdy, když aplikaci spustíte na vlastním počítači (viz README.md).
 - **Mapy.cz a Facebook**: tyto služby automatické čtení nedovolují. Zadávají se ručně (viz dál).
 - **Polsko**: web canis.pl automatické čtení blokuje, proto se u polských prodejen porovnává Google a ruční ověření. V Polsku je navíc většina nedělí ze zákona neprodejních.
@@ -45,6 +47,25 @@ Na záložce **⚙️ Prodejny** můžete prodejny upravit, přidat nebo smazat:
 - **Hledání na Googlu**: např. `CANIS SAFETY Vídeňská 255/106c Brno`.
 
 Tlačítko **Uložit do aplikace** platí jen do restartu. **Trvale** změnu uložíte tak, že stáhnete `stores.json` a nahrajete ho do repozitáře na GitHubu. Postup je v souboru README.md.
+
+### Jak dosáhnout spolehlivé kontroly
+Kontrola má smysl, jen když se porovnávají aspoň **dva automatické zdroje**. Doporučené nastavení:
+1. **Web Canis** (funguje bez nastavení) slouží jako **správná otvírací doba**, se kterou se ostatní porovnávají.
+2. **Mapy Google** (klíč, viz níže) jsou to, co vidí většina zákazníků.
+3. **TomTom** (bezplatný klíč, viz níže) a **OpenStreetMap** (bez klíče) jako další mapy.
+4. **Mapy.cz a Facebook** se ověřují ručně odkazem na záložce ✍️ Ruční ověření. Před adventními nedělemi a svátky stačí projít prodejny, které ten den otevírají.
+
+Když aplikace ukáže **NESEDÍ**, otvírací dobu je potřeba opravit v tom zdroji, který se liší:
+- **Mapy Google**: v Profilu firmy na Googlu (business.google.com), *Upravit profil → Otvírací doba*, pro svátky *Zvláštní otvírací doba*.
+- **Mapy.cz**: v administraci Firmy.cz (admin.firmy.cz).
+- **Facebook**: v nastavení stránky, *Upravit informace o stránce*.
+- **OpenStreetMap**: kdokoli může opravit na openstreetmap.org (tlačítko *Upravit*).
+- **TomTom**: přes TomTom MapShare (mapshare.tomtom.com).
+
+### Nastavení klíče TomTom (jednou, zdarma)
+1. Zaregistrujte se na **developer.tomtom.com** a v sekci *Keys* zkopírujte klíč.
+2. Na share.streamlit.io otevřete u aplikace **Settings → Secrets** a přidejte řádek:
+   `TOMTOM_API_KEY = "váš-klíč"`
 
 ### Nastavení Google klíče (jednou)
 Bez klíče se zdroj Mapy Google přeskočí. Klíč se nastaví v **Google Cloud Console**:
