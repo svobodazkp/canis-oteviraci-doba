@@ -388,7 +388,13 @@ def source_manual(stores, date, manual: dict, source_name: str):
 
 # ---------------------------------------------------------------- zdroj: OpenStreetMap
 OSM_DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS_SERVERS = ["https://overpass-api.de/api/interpreter",
+                    "https://overpass.private.coffee/api/interpreter",
+                    "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+OVERPASS_HEADERS = {  # Overpass vyžaduje, aby se aplikace představila vlastním jménem
+    "User-Agent": "CanisOpeningHoursCheck/1.0 (+https://github.com/svobodazkp/canis-oteviraci-doba)",
+    "Accept": "application/json",
+}
 OSM_QUERY = """[out:json][timeout:60];
 (area["ISO3166-1"="CZ"];area["ISO3166-1"="SK"];area["ISO3166-1"="PL"];)->.a;
 nwr["name"~"canis|cxs",i]["opening_hours"](area.a);
@@ -434,13 +440,18 @@ def osm_hours_for_day(oh: str, weekday: int):
 def source_osm(stores, date, fetcher, cfg):
     if not fetcher.session:
         return {}
-    try:
-        r = fetcher.session.post(OVERPASS, data={"data": OSM_QUERY}, timeout=90)
-        r.raise_for_status()
-        elements = r.json().get("elements", [])
-    except Exception as e:  # noqa: BLE001
-        fetcher.errors[OVERPASS] = str(e)[:200]
-        return {s["id"]: (UNKNOWN, f"OpenStreetMap nedostupná: {str(e)[:80]}", "regular") for s in stores}
+    elements, last = None, None
+    for server in OVERPASS_SERVERS:
+        try:
+            r = requests.post(server, data={"data": OSM_QUERY}, headers=OVERPASS_HEADERS, timeout=90)
+            r.raise_for_status()
+            elements = r.json().get("elements", [])
+            break
+        except Exception as e:  # noqa: BLE001
+            last = e
+            fetcher.errors[server] = str(e)[:200]
+    if elements is None:
+        return {s["id"]: (UNKNOWN, f"OpenStreetMap nedostupná: {str(last)[:80]}", "regular") for s in stores}
     out = {}
     for s in stores:
         key = norm(s.get("web_key") or "")
