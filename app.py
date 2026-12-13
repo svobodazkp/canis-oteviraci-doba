@@ -108,7 +108,9 @@ with st.sidebar:
     use = {
         "web": st.checkbox("Web Canis", True),
         "google": st.checkbox("Mapy Google", True),
-        "zivefirmy": st.checkbox("Živéfirmy.cz", True),
+        "zivefirmy": st.checkbox("Živéfirmy.cz", False,
+                                 help="Katalog blokuje přístup z cloudových serverů (chyba 403). "
+                                      "Funguje jen při spuštění aplikace na vlastním počítači."),
         "manual:mapy_cz": st.checkbox("Mapy.cz (ručně)", True),
         "manual:facebook": st.checkbox("Facebook (ručně)", True),
     }
@@ -186,7 +188,7 @@ with tab_res:
                 if bad:
                     st.caption("Důvod: " + bad[0])
             if last.get("errors"):
-                st.caption("Chyby stahování: " + " | ".join(f"{u}: {e}" for u, e in list(last["errors"].items())[:5]))
+                st.caption("Chyby stahování: " + " | ".join(f"{u}: {e}" for u, e in list(last["errors"].items())[:2]))
         fc1, fc2 = st.columns([2, 1])
         flt = fc1.radio("Zobrazit", ["Vše", "Otevřené", "Jen rozdíly"], horizontal=True)
         view = fc2.radio("Vzhled", ["Karty", "Tabulka"], horizontal=True,

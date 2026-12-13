@@ -25,7 +25,7 @@ U karty je hodnota, která se liší od ostatních zdrojů, označena **❗**.
 ### Zdroje dat
 - **Web Canis**: vánoční rozpis a mapa prodejen na canis.cz a canis.sk. Výjimky (adventní neděle, svátky) bere z vánočního rozpisu.
 - **Mapy Google**: aktuální otvírací doba včetně zvláštních dnů, a to na 7 dní dopředu. Pro vzdálenější data jen běžná otvírací doba. Vyžaduje Google API klíč (viz níže).
-- **Živéfirmy.cz**: katalog, jen běžná otvírací doba, bez výjimek. Jen české prodejny.
+- **Živéfirmy.cz**: katalog, jen běžná otvírací doba, bez výjimek. Jen české prodejny. **Ve výchozím stavu je vypnutý**, protože katalog blokuje přístup z cloudových serverů (chyba 403). Funguje jen tehdy, když aplikaci spustíte na vlastním počítači (viz README.md).
 - **Mapy.cz a Facebook**: tyto služby automatické čtení nedovolují. Zadávají se ručně (viz dál).
 - **Polsko**: web canis.pl automatické čtení blokuje, proto se u polských prodejen porovnává Google a ruční ověření. V Polsku je navíc většina nedělí ze zákona neprodejních.
 
@@ -56,6 +56,7 @@ Bez klíče se zdroj Mapy Google přeskočí. Klíč se nastaví v **Google Clou
 Jedno načtení stojí asi 37 dotazů. Při běžném používání se to obvykle vejde do bezplatného měsíčního limitu Googlu.
 
 ### Časté problémy
-- **Některý zdroj je „bez dat“**: zdroj byl dočasně nedostupný nebo změnil vzhled stránky. Zkuste načíst znovu později.
+- **Některý zdroj je „bez dat“**: rozbalte **🔧 Diagnostika zdrojů** pod čísly. Uvidíte, kolik prodejen se načetlo a proč ostatní ne. Chyba 403 znamená, že web přístup ze serveru blokuje. Jiná chyba bývá dočasná, zkuste načíst znovu později.
+- **Rozpory jsou 0, ale porovnává se jen jeden zdroj**: k porovnání jsou potřeba aspoň dva zdroje. Nastavte Google klíč nebo doplňte ruční ověření.
 - **Aplikace se dlouho probouzí**: bezplatný hosting aplikaci po několika dnech nečinnosti uspí. První otevření pak trvá asi půl minuty.
 - **Prodejna chybí nebo přibyla**: upravte seznam na záložce ⚙️ Prodejny.

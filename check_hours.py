@@ -318,13 +318,22 @@ def schema_hours(html: str, date: dt.date):
 
 def source_zivefirmy(stores, date, fetcher, cfg):
     out = {}
+    blocked = False
     for s in stores:
         url = s.get("zivefirmy_url")
         if not url:
             continue
+        if blocked:
+            out[s["id"]] = (UNKNOWN, "katalog odmítá přístup z tohoto serveru (403)", "regular")
+            continue
         html = fetcher.get(url)
         if not html:
-            out[s["id"]] = (UNKNOWN, "stránku nelze načíst: " + fetcher.errors.get(url, "?"), "regular")
+            err = fetcher.errors.get(url, "?")
+            if "403" in err:  # katalog blokuje server – další pokusy nemají smysl
+                blocked = True
+                out[s["id"]] = (UNKNOWN, "katalog odmítá přístup z tohoto serveru (403)", "regular")
+            else:
+                out[s["id"]] = (UNKNOWN, "stránku nelze načíst: " + err, "regular")
             continue
         val = schema_hours(html, date)
         if val is UNKNOWN:
