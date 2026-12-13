@@ -1,0 +1,8 @@
+node_modules/
+*.csv
+*.jpg
+*.png
+*protokol*.html
+.env*
+playwright-report/
+test-results/
