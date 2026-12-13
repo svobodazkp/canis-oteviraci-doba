@@ -1,4 +1,4 @@
-CANIS 2.0.0 • Kontrola otevírací doby • zkušební vydání
+CANIS 2.1.0 • Kontrola otevírací doby • zkušební vydání
 
 INSTALACE NA PC
 1. Rozbalte celý ZIP do stálé složky.
@@ -44,7 +44,13 @@ ověřte datum a adresu a podle potřeby doplňte 8–14, 8:30–16:00 nebo Z.
 Ruční hodnota má přednost. Smazáním vstupu se obnoví načtená hodnota.
 Při dělených směnách ověřte rozpis samostatně, editor přijímá jeden úsek.
 Při požadavku na přihlášení, souhlas nebo ověření aplikace nic nepotvrzuje.
-Po vyřešení ve vlastním prohlížeči lze kontrolu spustit znovu.
+Při rozpoznané výzvě na profilu se zobrazí tlačítko Ukázat pracovní okno.
+Po vyřešení výzvy se vraťte na hlavní kartu a klikněte na Pokračovat.
+Stejnou pobočku aplikace znovu načte. Přeskočit zdroj vynechá i další
+profily dané služby. Tlačítko Zastavit funguje i během čekání.
+Po běhu se přednostně zobrazí rozdíly. Pokud žádné nejsou, uvidíte
+neúplné záznamy, případně celý výběr. Při nulovém počtu porovnatelných
+dvojic CANIS a Google se zobrazí varování.
 
 VÝSTUP
 Uložit protokol vytvoří HTML s výsledky, odkazy, důvody a dostupnými
@@ -55,16 +61,18 @@ všechny provozovny, i když je seznam na obrazovce filtrovaný.
 ROZSAH A OMEZENÍ
 Pevný seznam ze 13. 12. 2026 zahrnuje 31 českých provozoven, 5 slovenských
 (včetně velkoobchodu Rača) a Katovice. Nové pobočky vyžadují aktualizaci.
-Automaticky se zkouší 37 Google profilů a 29 přímých adres Firmy.cz,
+Automaticky se zkouší 37 Google profilů a 31 přímých adres Firmy.cz,
 volitelně 29 profilů Živéfirmy a veřejné příspěvky CANIS na Facebooku.
-Firmy.cz pro Kladno a OC Haná a katalog pro Jižní spojku a OC Haná mají
+Mapy.cz / Firmy.cz využívá profily Firmy.cz. Přímý průchod mapy.com není součástí kontroly.
+Pro Jižní spojku a OC Haná mají Živéfirmy
 ruční vyhledávací odkaz. Katalogy mimo ČR se ověřují ručně.
 Facebook pouze upozorní na možný příspěvek, časy v obrázcích nevyhodnotí.
 Explicitní data bez roku přijímá aplikace v období včera až 14 dní dopředu,
 běžný týdenní rozpis u externích profilů jen dnes až 6 dní dopředu.
 Není určeno k rekonstrukci historických otevíracích dob.
 Výjimky mají omezenou podporu. Rozpoznává se český rozpis pro neděle
-6., 13. a 20. prosince 2026 a vybraná výslovná prosincová uzavření.
+6., 13. a 20. prosince 2026 a český kalendář od 21. do 31. prosince 2026
+včetně běžné pracovní doby, zkrácení do 16 hodin a zavřených dnů.
 Neznámé formáty, místní změny, inventury a jiné svátky ověřte ručně.
 Weby mohou změnit strukturu nebo zobrazit jiné informace podle lokality.
 

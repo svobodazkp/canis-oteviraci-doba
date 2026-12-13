@@ -1,7 +1,10 @@
 const $=id=>document.getElementById(id),live=location.protocol==='chrome-extension:',urls=['https://www.canis.cz/mapa-prodejen','https://www.canis.sk/mapa-predajni','https://www.canis.cz/vanoce','https://www.canis.sk/vianoce','https://www.cxs.cz/polsko'],cz=['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota'],sk=['Nedeľa','Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota'],country=i=>i<31?'CZ':i<36?'SK':'PL',fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;'),closed='Zavřeno'
-const today=new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague'}).format(new Date())+'T12:00Z')
-today.setUTCDate(today.getUTCDate()+(7-today.getUTCDay())%7)
-$('date').value=today.toISOString().slice(0,10)
+function nextSunday(now=new Date()){
+ const today=new Date(prague(now)+'T12:00Z')
+ today.setUTCDate(today.getUTCDate()+(7-today.getUTCDay())%7)
+ return today.toISOString().slice(0,10)
+}
+$('date').value=nextSunday()
 let date,d,day,month,year,manual={},auto=[],filter=0,opened=false,running=false
 function norm(s){
  s=s.trim()
@@ -45,8 +48,8 @@ function advent(t){
  return count===9?result:null
 }
 const fb='https://www.facebook.com/canissafety',wait=ms=>new Promise(r=>setTimeout(r,ms))
-const labels=['Vše','Rozdíl','Neúplné','Shoda'],names=['CANIS','Google Mapy','Firmy.cz','Živéfirmy'],languages=[cz,sk,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota']]
-let notes,shots,started,stopped=false,worker=null,windowId,allowShot=false,facebook='',issues=[],scope='',demo=false
+const labels=['Vše','Rozdíl','Neúplné','Shoda'],names=['CANIS','Google Mapy','Mapy.cz / Firmy.cz','Živéfirmy'],languages=[cz,sk,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota']]
+let notes,shots,started,stopped=false,worker=null,windowId,allowShot=false,facebook='',issues=[],demo=false
 function links(i){
  let [addr,id,url]=rows[i],query=encodeURIComponent('CANIS SAFETY '+addr)
  return [urls[i<31?(month===12&&special(i)?2:0):i<36?(month===12&&special(i)?3:1):4],'https://www.google.com/maps/search/?api=1&hl=cs&query='+query+'&query_place_id='+id,i<31?url||'https://www.firmy.cz/?q='+query:'',catalog[i]||'https://www.google.com/search?q='+query+'+'+(i<31?'site:zivefirmy.cz':i<36?'otvaracie+hodiny':'godziny+otwarcia')]
@@ -63,10 +66,10 @@ function parseHours(raw,i,j){
  let gap='[\\s,|():·]*'
  let exact=new RegExp('(?:^|\\s|\\()('+days+')'+gap+'(?:'+stamp+'|'+(date===prague()?'dnes|today|dzisiaj':'NEVER')+')'+gap+time+'(?![\\d:])','g')
  let weekly=new RegExp('(?:^|\\s|\\()('+days+')'+gap+time+'(?![\\d:])','g')
- function value(re){
- let hits=[...text.matchAll(re)],out=new Set()
+ function value(re,source=text){
+ let hits=[...source.matchAll(re)],out=new Set()
  for(let m of hits){
- let rest=text.slice(m.index+m[0].length)
+ let rest=source.slice(m.index+m[0].length)
  if(/^[\s,;|]*\d{1,2}:\d\d\s*[-–—]/.test(rest))return '?'
  out.add(/^\d/.test(m[2])?norm(m[2]):closed)
  }
@@ -76,29 +79,48 @@ function parseHours(raw,i,j){
  let hit=delta>=-1&&delta<=14?value(exact):''
  if(hit==='?')return unknown('Více intervalů nebo rozpor')
  if(hit)return [hit,'Datum na profilu']
+ // A bare "Dnes" is valid only for today. Ignore labels attached to another weekday.
+ if(j===2&&delta===0){
+  const withoutDays=text.replace(new RegExp('(?:'+languages.flat().map(fold).join('|')+')'+gap+'(?:dnes|today|dzisiaj)\\b','g'),' ')
+  const todayRe=new RegExp('(?:^|\\s)(dnes|today|dzisiaj)'+gap+time+'(?![\\d:])','g')
+  const todayValue=value(todayRe,withoutDays)
+  if(todayValue==='?')return unknown('Více intervalů nebo rozpor')
+  if(todayValue)return [todayValue,'Dnes na profilu']
+ }
  let w=value(weekly)
  if(!w||w==='?')return unknown('Chybí jednoznačný čas')
- if(special(i)||delta<0||delta>6||j===2||/hodiny se mohou lisit|hours might differ|muze se lisit/.test(text))return unknown('Běžně '+w+' • datum nepotvrzeno')
+ if(special(i)||delta<0||delta>6||/hodiny se mohou lisit|hours might differ|muze se lisit/.test(text))return unknown('Běžně '+w+' • datum nepotvrzeno')
  return [w,'Týdenní rozpis']
 }
-function prague(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague'}).format(new Date())}
+function prague(now=new Date()){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague'}).format(now)}
 function reset(){
  if(!$('date').value)return
  date=$('date').value;[year,month,day]=date.split('-').map(Number);d=new Date(date).getUTCDay()
  $('day').textContent=cz[d]+' '+day+'. '+month+'. '+year
  manual={};auto=rows.map(()=>['','','','']);notes=rows.map((r,i)=>['Neověřeno','Neověřeno',i<31?'Neověřeno':'—','Neověřeno'])
  shots={};issues=[];facebook='Neověřeno';started='';filter=0;opened=false;demo=false
+ $('msg').className='';$('pause').hidden=true;selected=[]
  $('progress').value=0;$('msg').textContent=live?'Připraveno • kontrola se spustí pouze na váš pokyn.':'Ukázka bez připojení • pro živou kontrolu nainstalujte rozšíření.'
  $('notice').textContent='';$('q').value='';$('country').value=''
  render()
 }
-function holiday(p,i){
- let t=fold(p),name=fold((i<31?cz:sk)[d])
+function holiday(page,i,regularTime){
  if(month!==12||day<21)return ''
- let anchor=new RegExp(name+'\\s+0?'+day+'\\.\\s*12\\.\\s*(zavreno|zatvorene|otevreno|otvorene)\\b')
- let m=t.match(anchor)
- if(!m||!new RegExp('1\\.\\s*'+(year+1)+'(?!\\d)').test(t))return ''
- return m[1].startsWith('z')?closed:''
+ const text=fold(page).replace(/\s+/g,' ')
+ const weekday=fold((i<31?cz:sk)[d])
+ // Require a calendar anchored to the following January. A footer year is insufficient.
+ if(!new RegExp('\\b1\\.\\s*'+(year+1)+'\\b').test(text))return ''
+ const marker=new RegExp('\\b'+weekday+'\\s+'+day+'\\.\\s*12\\.\\s*(?:'+year+'\\s+)?')
+ const pieces=text.split(marker)
+ if(pieces.length!==2)return ''
+ const entry=pieces[1].split(/\b\d{1,2}\.\s*(?:12|1)\./)[0].replace(/[>|*]+/g,' ').replace(/\s+/g,' ').trim()
+ if(/^(zavreno|zatvorene)\b/.test(entry))return closed
+ if(i>=31||!regularTime||regularTime===closed)return ''
+ if(/^otevreno bezna pracovni doba\b/.test(entry))return regularTime
+ const limit=entry.match(/^otevreno zkracena pracovni doba do (\d{1,2}:\d\d)\b/)
+ if(!limit)return ''
+ const adjusted=norm(regularTime.split('–')[0]+'-'+limit[1])
+ return adjusted==='?'?'':adjusted
 }
 function reference(pages){
  let adv=advent(pages[2])
@@ -111,7 +133,7 @@ function reference(pages){
  let t=pages[i<31?0:i<36?1:4],v=regular(t,i);if(v==='?')v=''
  if(i<31&&adv){auto[i][0]=adv[i];notes[i][0]='Adventní rozpis'}
  else if(special(i)){
- let h=i<36?holiday(pages[i<31?2:3],i):''
+ let h=i<36?holiday(pages[i<31?2:3],i,v):''
  auto[i][0]=h;notes[i][0]=h?'Sváteční rozpis':'Výjimka neověřena'+(v?' • běžně '+v:'')
  }else{auto[i][0]=v;notes[i][0]=v?'Rozpis CANIS':'Chybí rozpis'}
  })
@@ -119,7 +141,7 @@ function reference(pages){
 // Runs in the isolated world of the dedicated inspection tab.
 function inspect(kind,weekday){
  let body=document.body?.innerText||''
- if(/before you continue to google|než budete pokračovat na google|ověřte, že nejste robot|unusual traffic|nastavení souhlasu s personalizací/i.test(body.slice(0,1200)))return {error:'Souhlas nebo ověření'}
+ if(document.querySelector('iframe[src*="recaptcha"][src*="bframe"],#captcha-form')||/verify you are human|potvrďte, že nejste robot|před pokračováním na google|before you continue to google|než budete pokračovat na google|ověřte, že nejste robot|unusual traffic|nastavení souhlasu s personalizací/i.test(body.slice(0,1200)))return {error:'Souhlas nebo ověření'}
  if(kind===4){
  let posts=[...document.querySelectorAll('[role=article]')].map(e=>e.innerText).filter(t=>/otevírací|otvárac|advent|vánoční|vianočn/i.test(t))
  return {text:posts.length?'Nalezeny možné příspěvky • '+posts.length+' • ověřte datum a pobočky':'Relevantní veřejný příspěvek se nepodařilo ověřit'}
@@ -166,7 +188,11 @@ async function visit(url,kind){
  let tab=await chrome.tabs.get(worker)
  if(tab.windowId!==windowId){stopped=true;break}
  if(tab.status!=='complete'||tab.pendingUrl)continue
- if(!sameUrl(tab.url,url,kind))return {error:'Přesměrování nebo souhlas'}
+ if(!sameUrl(tab.url,url,kind)){
+  if(kind===1&&(!tab.url||/^https:\/\/(?:consent\.google\.(?:com|cz|sk|pl)\/|www\.google\.(?:com|cz|sk|pl)\/sorry\/)/.test(tab.url)))
+   return {error:'Souhlas nebo ověření'}
+  return {error:'Přesměrování mimo profil'}
+ }
  if(!first){first=Date.now();continue}
  let [{result}]=await chrome.scripting.executeScript({target:{tabId:worker},func:inspect,args:[kind,languages.map(l=>l[d])]})
  if(result&&!result.pending)return result
@@ -188,8 +214,50 @@ async function capture(url,j){
  return ''
 }
 function status(s){$('msg').textContent=s;$('notice').textContent=issues.join(' • ')}
+let selected=[],resolvePause=null
+function finishPause(action){
+ const done=resolvePause
+ resolvePause=null
+ $('pause').hidden=true
+ if(done)done(action)
+}
+$('resume').onclick=()=>finishPause('retry')
+$('skipSource').onclick=()=>finishPause('skip')
+$('focusWorker').onclick=async()=>{
+ try{await chrome.windows.update(windowId,{focused:true})}
+ catch{stopped=true;finishPause('stop')}
+}
+function askForHelp(j){
+ status('Pozastaveno • '+names[j])
+ $('pauseText').textContent='Zkontrolujte pracovní okno. Pokud web žádá o souhlas nebo ověření, vyřešte ho tam podle své volby. Poté se vraťte sem a klikněte na Pokračovat. Stejný profil se načte znovu.'
+ $('pause').hidden=false
+ $('pause').scrollIntoView({block:'center'})
+ return new Promise(resolve=>{resolvePause=resolve})
+}
+async function readProfile(url,j,blocked){
+ while(!stopped){
+  const r=await visit(url,j)
+  if(stopped||r.error!=='Souhlas nebo ověření')return r
+  const choice=await askForHelp(j)
+  if(choice==='skip'){
+   blocked.add(j)
+   issues.push(names[j]+' • uživatel přeskočil zdroj.')
+   return {error:'Přeskočeno uživatelem'}
+  }
+ }
+ return {error:'Zastaveno'}
+}
 function summary(){
- return (stopped?'Zastaveno':'Hotovo')+' • '+['CANIS','Google','Firmy.cz','Katalog'].map((l,j)=>l+' '+auto.filter(a=>a[j]).length).join('  ·  ')+' • Snímky '+Object.keys(shots).length
+ const count=j=>selected.filter(i=>auto[i][j]).length
+ const attempted=selected.length
+ const paired=selected.filter(i=>auto[i][0]&&auto[i][1]).length
+ const failed=!paired
+ const partial=selected.some(i=>!auto[i][0]||!auto[i][1]||(i<31&&!auto[i][2]))
+ $('msg').className=failed||stopped||partial?'warning':''
+ const title=stopped?'Zastaveno':!attempted?'Kontrola neproběhla – prázdný výběr':
+  failed?'Kontrola neproběhla – chybí porovnatelné údaje CANIS a Google':
+  partial?'Kontrola je neúplná':'Kontrola dokončena'
+ return title+' • vybráno '+attempted+' • '+names.map((l,j)=>l+' '+count(j)).join('  ·  ')+' • Snímky '+Object.keys(shots).length
 }
 async function run(){
  if(running||!$('date').value||!confirmLoss())return
@@ -216,6 +284,7 @@ async function run(){
  let queue=[]
  rows.forEach((r,i)=>{
  if($('scope').value&&$('scope').value!==country(i)&&!($('scope').value==='open'&&auto[i][0].includes(':')))return
+ selected.push(i)
  queue.push([i,1])
  if(r[2])queue.push([i,2])
  if($('extra').checked&&catalog[i])queue.push([i,3])
@@ -226,12 +295,12 @@ async function run(){
  let [i,j]=queue[n],url=links(i)[j]
  $('progress').value=5+90*(n+1)/queue.length
  status((n+1)+' / '+queue.length+' • '+names[j]+' • '+rows[i][0])
- if(blocked.has(j)){notes[i][j]='Zdroj vyžaduje souhlas';continue}
- let r=await visit(url,j)
+ if(blocked.has(j)){notes[i][j]='Přeskočeno uživatelem';continue}
+ let r=await readProfile(url,j,blocked)
  if(stopped)break
  if(r.error){
  notes[i][j]=r.error
- if(/souhlas/i.test(r.error)){blocked.add(j);issues.push(names[j]+' • přesměrování nebo souhlas, další profily přeskočeny.')}
+
  }else{
  let [v,reason]=parseHours(r.text,i,j)
  auto[i][j]=v;notes[i][j]=reason
@@ -246,16 +315,23 @@ async function run(){
  if(n%3===0)render()
  await wait(550)
  }
- if(!stopped&&$('extra').checked){
+ if(!stopped&&queue.length&&$('extra').checked){
  status('Hledám veřejné příspěvky CANIS na Facebooku…')
  let r=await visit(fb,4);facebook=r.text||r.error;issues.push('Facebook • '+facebook)
  }
  if(!stopped)$('progress').value=100
  }catch(e){stopped=true;issues.push('Průchod se přerušil • '+e.message)}
  finally{
- if(worker!=null)try{let t=await chrome.tabs.get(worker);if(t.windowId===windowId&&(t.url==='about:blank'||[...urls,fb,...rows.flatMap((r,i)=>links(i).slice(1))].some(u=>u&&sameUrl(t.url,u,u.includes('google.')?1:0))))await chrome.tabs.remove(worker)}catch{}
+ if(worker!=null)try{let t=await chrome.tabs.get(worker);if(t.windowId===windowId&&(!t.url||/^https:\/\/consent\.google\.(com|cz|sk|pl)\//.test(t.url)||t.url==='about:blank'||[...urls,fb,...rows.flatMap((r,i)=>links(i).slice(1))].some(u=>u&&sameUrl(t.url,u,u.includes('google.')?1:0))))await chrome.tabs.remove(worker)}catch{}
  worker=null
  if(allowShot)try{await chrome.permissions.remove({origins:['<all_urls>']})}catch{issues.push('Ověřte odebrání oprávnění ke snímkům.')}
+ finishPause('stop')
+ if(!stopped){
+  $('country').value=['CZ','SK','PL'].includes($('scope').value)?$('scope').value:''
+  $('q').value=''
+  opened=$('scope').value==='open'
+  filter=selected.some(i=>state(i)===1)?1:selected.some(i=>state(i)===2)?2:0
+ }
  running=false;controls.forEach(k=>$(k).disabled=false);$('stop').disabled=true
  if(live)status(summary()+' • možný rozdíl bez potvrzení data u '+notes.filter(n=>n.some(x=>x.startsWith('Možný rozdíl'))).length+' poboček.');render()
  }
@@ -288,7 +364,7 @@ $('csv').onclick=()=>{
  let data=[['Režim','Spuštění','Datum','Den','Země','Adresa','Stav',...names,...names.map(x=>'Původ '+x),...names.map(x=>'Odkaz '+x)],...rows.map(([addr],i)=>[demo?'UKÁZKA':'Kontrola',started,date,cz[d],country(i),addr,labels[state(i)],...vals(i),...auto[i].map((v,j)=>manual[i+'-'+j]?'Ručně':notes[i][j]),...links(i)])]
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=(demo?'UKAZKA_':'')+'CANIS_'+date+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-$('mode').textContent=live?'Kontrola otevře samostatné okno. Nechte ho otevřené a během kontroly ho nepoužívejte. Při výzvě k souhlasu může být zdroj přeskočen. Po kontrole exportujte protokol.':'Tato verze pracuje pouze s uloženými podklady CANIS CZ a SK. Ostatní zdroje otevírejte ručně přes odkazy.'
+$('mode').textContent=live?'Kontrola otevře samostatné okno. Nechte ho otevřené a během kontroly ho nepoužívejte. Při žádosti o souhlas na profilu se kontrola pozastaví. Po návratu z pracovního okna zvolte Pokračovat nebo Přeskočit zdroj. Po kontrole exportujte protokol.':'Tato verze pracuje pouze s uloženými podklady CANIS CZ a SK. Ostatní zdroje otevírejte ručně přes odkazy.'
 $('links').innerHTML=urls.map((u,i)=>'<a target="_blank" href="'+u+'">'+['Prodejny CZ','Prodejny SK','Vánoce CZ','Vianoce SK','Polsko'][i]+'</a>').join(' · ')
 $('date').onchange=()=>{if(!$('date').value||!confirmLoss())$('date').value=date;else reset()};$('go').onclick=run;$('q').oninput=render;$('country').onchange=render;$('open').onclick=()=>{opened=!opened;render()};$('stats').onclick=e=>{if(e.target.dataset.idx){filter=+e.target.dataset.idx;render()}}
 function confirmLoss(){return !(started||Object.keys(manual).length)||confirm('Nová kontrola vymaže předchozí výsledky a snímky z paměti. Pokračovat?')}
@@ -309,7 +385,7 @@ function report(){
  let body='<!DOCTYPE html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>body{font:15px/1.5 system-ui;color:#183345;max-width:1180px;margin:3% auto;padding:16px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;text-align:left;border-bottom:1px solid #dfe6e9;vertical-align:top}th{background:#193a52;color:white}small{display:block;color:#546879}a{color:#00695e}.s1{background:#ffede9}.s2{background:#fffaf0}img{max-width:100%;max-height:70vh}figure,tr{break-inside:avoid}figure{margin:24px 0}div{overflow:auto}@media print{@page{size:A4 landscape;margin:10mm}body{margin:0;padding:0}table{font-size:10px}div{overflow:visible}td{padding:5px}}</style><h1>'+esc(title)+'</h1>'
  body+='<p>Spuštění • '+esc(started||'Ruční záznam')+' &nbsp; | &nbsp; Export • '+esc(new Date().toLocaleString('cs-CZ',{timeZone:'Europe/Prague'}))+' (Praha)</p>'
  body+='<h2>'+[1,2,3].map(n=>labels[n]+' '+rows.filter((r,i)=>state(i)===n).length).join(' &nbsp; · &nbsp; ')+'</h2>'
- body+='<p>'+esc($('msg').textContent)+'</p><p>'+esc(issues.join(' • '))+'</p><p>Shoda vyžaduje CANIS a Google, v ČR také Firmy.cz. Katalog je doplňkový. Pomlčka znamená chybějící údaj. Týdenní rozpis nepotvrzuje mimořádnou dobu. <a href="'+fb+'">Facebook CANIS</a> • '+esc(facebook)+'</p>'
+ body+='<p>'+esc($('msg').textContent)+'</p><p>'+esc(issues.join(' • '))+'</p><p>Shoda vyžaduje CANIS a Google, v ČR také Mapy.cz / Firmy.cz (data z Firmy.cz). Katalog je doplňkový. Pomlčka znamená chybějící údaj. Týdenní rozpis nepotvrzuje mimořádnou dobu. <a href="'+fb+'">Facebook CANIS</a> • '+esc(facebook)+'</p>'
  body+='<div><table><thead><tr><th>Provozovna</th><th>Stav</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'
  for(let i of rows.map((r,i)=>i).sort((a,b)=>state(a)-state(b))){
  let u=links(i)
@@ -326,7 +402,7 @@ function report(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body+'</html>'],{type:'text/html;charset=utf-8'}));a.download=(demo?'UKAZKA_':'')+'CANIS_protokol_'+date+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 $('report').onclick=report
-$('stop').onclick=()=>{stopped=true;status('Dokončuji aktuální krok…')}
+$('stop').onclick=()=>{stopped=true;finishPause('stop');status('Dokončuji aktuální krok…')}
 $('sample').onclick=()=>{if(confirmLoss())example()}
 if(!live){
  $('settings').style.display='none';$('privacy').hidden=true;$('stop').hidden=true;$('go').textContent='Načíst uložené rozpisy'
