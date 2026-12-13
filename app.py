@@ -11,6 +11,7 @@ import json
 import os
 import urllib.parse
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
@@ -21,6 +22,11 @@ HERE = Path(__file__).parent
 CONFIG = HERE / "stores.json"
 MANUAL = HERE / "manual_checks.json"
 GUIDE = HERE / "NAVOD.md"
+TZ = ZoneInfo("Europe/Prague")
+
+
+def now():
+    return dt.datetime.now(TZ)
 
 SOURCE_LABELS = {
     "web": "Web Canis",
@@ -93,7 +99,7 @@ manual = load_json(MANUAL, {})
 # ------------------------------------------------------------------ boční panel
 with st.sidebar:
     st.header("Nastavení")
-    date = st.date_input("Den kontroly", value=next_sunday(dt.date.today()), format="DD.MM.YYYY")
+    date = st.date_input("Den kontroly", value=next_sunday(now().date()), format="DD.MM.YYYY")
     st.caption(nice_date(date).capitalize())
     countries = sorted({s.get("country", "?") for s in cfg["stores"]})
     sel_countries = st.multiselect("Země", countries, default=countries,
@@ -136,7 +142,8 @@ with tab_res:
                                  progress=lambda s: status.write(SOURCE_LABELS.get(s.split(":")[-1], s)))
             status.update(label="Hotovo", state="complete")
         st.session_state["last"] = {"date": date, "results": results, "stores": stores,
-                                    "at": dt.datetime.now().strftime("%d. %m. %Y %H:%M")}
+                                    "errors": dict(fetcher.errors),
+                                    "at": now().strftime("%d. %m. %Y %H:%M")}
 
     last = st.session_state.get("last")
     if not last:
@@ -148,8 +155,10 @@ with tab_res:
         if last["date"] != date:
             st.warning(f"Zobrazená data jsou pro {nice_date(last['date'])}. Pro {nice_date(date)} "
                        f"klikněte znovu na Načíst data.")
-        srcs = [s for s in results if results[s]]
-        empty = [SOURCE_LABELS.get(s, s) for s in results if not results[s]]
+        def has_data(src):
+            return any(v[0] is not None for v in results[src].values())
+        srcs = [s for s in results if has_data(s)]
+        empty = [SOURCE_LABELS.get(s, s) for s in results if not has_data(s)]
         rows = ch.compare(rstores, {s: results[s] for s in srcs})
 
         def main_value(r):
@@ -166,6 +175,18 @@ with tab_res:
         c4.metric("Prodejen", len(rows))
         st.caption(f"Načteno {last['at']}." + (f" Bez dat: {', '.join(empty)}." if empty else ""))
 
+        with st.expander("🔧 Diagnostika zdrojů"):
+            for src, res in results.items():
+                ok = sum(1 for v in res.values() if v[0] is not None)
+                bad = [v[1] for v in res.values() if v[0] is None]
+                line = f"**{SOURCE_LABELS.get(src.split(':')[-1], src)}:** načteno {ok} z {len(rstores)} prodejen"
+                if not res:
+                    line += " (zdroj nebyl použit – chybí klíč, nebo nic nezadáno)"
+                st.markdown(line)
+                if bad:
+                    st.caption("Důvod: " + bad[0])
+            if last.get("errors"):
+                st.caption("Chyby stahování: " + " | ".join(f"{u}: {e}" for u, e in list(last["errors"].items())[:5]))
         fc1, fc2 = st.columns([2, 1])
         flt = fc1.radio("Zobrazit", ["Vše", "Otevřené", "Jen rozdíly"], horizontal=True)
         view = fc2.radio("Vzhled", ["Karty", "Tabulka"], horizontal=True,

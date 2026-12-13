@@ -85,10 +85,15 @@ class Fetcher:
         self.offline = offline
         if self.cache:
             self.cache.mkdir(parents=True, exist_ok=True)
+        self.errors: dict[str, str] = {}
         self.session = requests.Session() if requests else None
         if self.session:
-            self.session.headers["User-Agent"] = (
-                "Mozilla/5.0 (opening-hours-checker; +contact your-email)")
+            self.session.headers.update({
+                "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"),
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "cs-CZ,cs;q=0.9,sk;q=0.8,en;q=0.7",
+            })
 
     def _path(self, key: str) -> Path | None:
         if not self.cache:
@@ -101,11 +106,18 @@ class Fetcher:
             return p.read_text(encoding="utf-8")
         if self.offline or not self.session:
             return None
-        try:
-            r = self.session.get(url, timeout=30)
-            r.raise_for_status()
-        except Exception as e:  # noqa: BLE001
-            print(f"  ! nelze stáhnout {url}: {e}", file=sys.stderr)
+        last = None
+        for _ in range(2):  # jeden opakovaný pokus
+            try:
+                r = self.session.get(url, timeout=30)
+                r.raise_for_status()
+                r.encoding = r.apparent_encoding or r.encoding
+                break
+            except Exception as e:  # noqa: BLE001
+                last = e
+        else:
+            self.errors[url] = str(last)[:200]
+            print(f"  ! nelze stáhnout {url}: {last}", file=sys.stderr)
             return None
         if p:
             p.write_text(r.text, encoding="utf-8")
@@ -122,6 +134,7 @@ class Fetcher:
             r = self.session.post(url, json=body, headers=headers, timeout=30)
             r.raise_for_status()
         except Exception as e:  # noqa: BLE001
+            self.errors[url] = str(e)[:200]
             print(f"  ! Google API chyba: {e}", file=sys.stderr)
             return None
         if p:
@@ -311,12 +324,13 @@ def source_zivefirmy(stores, date, fetcher, cfg):
             continue
         html = fetcher.get(url)
         if not html:
-            out[s["id"]] = (UNKNOWN, "stránku nelze načíst", "regular")
+            out[s["id"]] = (UNKNOWN, "stránku nelze načíst: " + fetcher.errors.get(url, "?"), "regular")
             continue
         val = schema_hours(html, date)
         if val is UNKNOWN:
             val = find_day_hours(page_text(html), date.weekday())
-        out[s["id"]] = (val, "běžná doba z katalogu", "regular")
+        out[s["id"]] = (val, "běžná doba z katalogu" if val is not UNKNOWN
+                        else "otvírací doba na stránce nenalezena", "regular")
     return out
 
 
